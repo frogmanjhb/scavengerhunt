@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -18,6 +19,9 @@ const PARTY_CHARACTERS = [
   { src: "/characters/festive-springbok.webp", alt: "Springbok leaping with jingle bells" },
 ] as const;
 
+const ELF_HUNT_POSTER =
+  "/characters/" + encodeURIComponent("Piet-Key\u2019s Great Elf Hunt.webp");
+
 export function UploadPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [staffName, setStaffName] = useState("");
@@ -27,6 +31,23 @@ export function UploadPage() {
   const [step, setStep] = useState<Step>("form");
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [posterOpen, setPosterOpen] = useState(false);
+
+  useEffect(() => {
+    if (!posterOpen) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setPosterOpen(false);
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [posterOpen]);
 
   function onPickPhoto() {
     fileInputRef.current?.click();
@@ -85,21 +106,25 @@ export function UploadPage() {
   const busy = step === "uploading" || step === "compressing";
 
   return (
-    <div className="page-shell bg-party-mesh mx-auto min-h-dvh max-w-lg">
-      <header className="mb-6 text-center">
-        <SchoolLogo variant="navy" size="sm" className="mx-auto" />
-        <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-sp-red">
+    <div className="page-shell-upload bg-party-mesh mx-auto flex h-dvh max-h-dvh max-w-lg flex-col overflow-hidden">
+      <header className="shrink-0 text-center">
+        <SchoolLogo
+          variant="navy"
+          size="sm"
+          className="mx-auto !h-10 w-auto sm:!h-14"
+        />
+        <p className="mt-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-sp-red">
           Staff Christmas party
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-navy-950">
+        <h1 className="mt-0.5 font-[family-name:var(--font-display)] text-2xl leading-tight text-navy-950">
           Share the moment
         </h1>
-        <p className="mt-2 text-sm text-navy-800/70">
+        <p className="mt-1 text-xs leading-snug text-navy-800/70">
           Snap a selfie or party pic. An organiser approves it before it hits the
           big screen.
         </p>
-        <div className="mt-5 overflow-hidden rounded-2xl bg-navy-950 shadow-sm ring-1 ring-navy-900/20">
-          <div className="flex items-end justify-center gap-0 bg-[radial-gradient(circle_at_50%_100%,rgba(245,197,24,0.12),transparent_55%)] px-1 pb-1 pt-2">
+        <div className="mt-2 overflow-hidden rounded-xl bg-navy-950 shadow-sm ring-1 ring-navy-900/20">
+          <div className="flex items-end justify-center gap-0 bg-[radial-gradient(circle_at_50%_100%,rgba(245,197,24,0.12),transparent_55%)] px-1 pb-0.5 pt-1">
             {PARTY_CHARACTERS.map((character) => (
               <img
                 key={character.src}
@@ -107,13 +132,36 @@ export function UploadPage() {
                 alt={character.alt}
                 width={160}
                 height={160}
-                className="h-[5.5rem] w-auto max-w-[34%] flex-1 object-contain object-bottom sm:h-[7rem]"
+                className="h-[3.25rem] w-auto max-w-[34%] flex-1 object-contain object-bottom sm:h-[5rem]"
                 loading="eager"
                 decoding="async"
               />
             ))}
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => setPosterOpen(true)}
+          className="mt-2 flex w-full items-center gap-2 rounded-xl bg-white/92 p-1.5 pr-3 text-left shadow-sm ring-1 ring-navy-900/10 active:bg-white"
+        >
+          <img
+            src={ELF_HUNT_POSTER}
+            alt=""
+            width={112}
+            height={160}
+            className="h-14 w-10 shrink-0 rounded-lg object-cover object-top ring-1 ring-navy-900/10"
+            loading="eager"
+            decoding="async"
+          />
+          <span className="min-w-0">
+            <span className="block font-[family-name:var(--font-display)] text-base leading-tight text-navy-950">
+              The Great Piet-Key Elf Hunt
+            </span>
+            <span className="mt-0.5 block text-xs text-navy-800/70">
+              Tap to open the poster
+            </span>
+          </span>
+        </button>
       </header>
 
       {step === "done" ? (
@@ -134,9 +182,12 @@ export function UploadPage() {
           </button>
         </FormCard>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4">
-          <FormCard>
-            <label className="block text-sm font-semibold text-navy-900">
+        <form
+          onSubmit={onSubmit}
+          className="mt-2 flex min-h-0 flex-1 flex-col gap-2"
+        >
+          <FormCard className="shrink-0 !p-3">
+            <label className="block text-xs font-semibold text-navy-900">
               Your name
             </label>
             <input
@@ -148,11 +199,11 @@ export function UploadPage() {
               maxLength={80}
               required
               disabled={busy}
-              className="mt-2 min-h-14 w-full rounded-2xl border border-navy-900/15 px-4 text-lg outline-none focus:ring-2 focus:ring-sp-gold/50"
+              className="mt-1 min-h-11 w-full rounded-xl border border-navy-900/15 px-3 text-base outline-none focus:ring-2 focus:ring-sp-gold/50"
               placeholder="e.g. Alex"
             />
 
-            <label className="mt-4 block text-sm font-semibold text-navy-900">
+            <label className="mt-2 block text-xs font-semibold text-navy-900">
               Caption{" "}
               <span className="font-normal text-navy-800/55">(optional)</span>
             </label>
@@ -161,14 +212,14 @@ export function UploadPage() {
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               maxLength={280}
-              rows={3}
+              rows={2}
               disabled={busy}
-              className="mt-2 w-full resize-none rounded-2xl border border-navy-900/15 px-4 py-3 text-base outline-none focus:ring-2 focus:ring-sp-gold/50"
+              className="mt-1 w-full resize-none rounded-xl border border-navy-900/15 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-sp-gold/50"
               placeholder="What's happening?"
             />
           </FormCard>
 
-          <FormCard>
+          <FormCard className="flex min-h-0 flex-1 flex-col !p-3">
             <input
               ref={fileInputRef}
               type="file"
@@ -178,11 +229,11 @@ export function UploadPage() {
             />
 
             {previewUrl ? (
-              <div className="overflow-hidden rounded-2xl ring-2 ring-sp-gold/40">
+              <div className="min-h-0 flex-1 overflow-hidden rounded-xl ring-2 ring-sp-gold/40">
                 <img
                   src={previewUrl}
                   alt="Preview"
-                  className="aspect-[4/5] w-full object-cover"
+                  className="h-full max-h-[7.5rem] w-full object-cover sm:max-h-32"
                 />
               </div>
             ) : (
@@ -190,12 +241,14 @@ export function UploadPage() {
                 type="button"
                 onClick={onPickPhoto}
                 disabled={busy}
-                className="flex min-h-44 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-sp-red/35 bg-sp-red/5 text-navy-900 active:bg-sp-red/10"
+                className="flex min-h-[5.25rem] w-full flex-1 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-sp-red/35 bg-sp-red/5 px-2 text-navy-900 active:bg-sp-red/10"
               >
-                <span className="text-3xl" aria-hidden>
+                <span className="text-2xl leading-none" aria-hidden>
                   📷
                 </span>
-                <span className="text-base font-semibold">Take photo or upload from device</span>
+                <span className="text-center text-sm font-semibold leading-snug">
+                  Take photo or upload
+                </span>
               </button>
             )}
 
@@ -204,7 +257,7 @@ export function UploadPage() {
                 type="button"
                 onClick={onPickPhoto}
                 disabled={busy}
-                className="mt-3 min-h-12 w-full rounded-xl bg-navy-900/8 text-sm font-semibold text-navy-900"
+                className="mt-1.5 min-h-9 w-full rounded-lg bg-navy-900/8 text-xs font-semibold text-navy-900"
               >
                 Change photo
               </button>
@@ -212,16 +265,16 @@ export function UploadPage() {
           </FormCard>
 
           {error ? (
-            <p className="rounded-xl bg-red-50 px-3 py-3 text-sm text-red-800">
+            <p className="shrink-0 rounded-lg bg-red-50 px-2 py-2 text-xs text-red-800">
               {error}
             </p>
           ) : null}
 
-          <div className="sticky-cta -mx-1 px-1 pt-2">
+          <div className="shrink-0 pt-0.5">
             <button
               type="submit"
               disabled={!selectedFile || !staffName.trim() || busy}
-              className="flex min-h-16 w-full items-center justify-center rounded-2xl bg-sp-red px-4 text-xl font-bold tracking-tight text-white shadow-[0_8px_28px_rgba(230,30,38,0.5)] ring-2 ring-sp-red-dark/40 enabled:active:bg-sp-red-dark disabled:bg-navy-900/15 disabled:text-navy-950 disabled:shadow-none disabled:ring-1 disabled:ring-navy-900/20"
+              className="flex min-h-12 w-full items-center justify-center rounded-xl bg-sp-red px-4 text-lg font-bold tracking-tight text-white shadow-[0_6px_20px_rgba(230,30,38,0.45)] ring-2 ring-sp-red-dark/40 enabled:active:bg-sp-red-dark disabled:bg-navy-900/15 disabled:text-navy-950 disabled:shadow-none disabled:ring-1 disabled:ring-navy-900/20"
             >
               {step === "uploading" ? "Uploading…" : "Send to the photo wall"}
             </button>
@@ -229,7 +282,31 @@ export function UploadPage() {
         </form>
       )}
 
-      <p className="mt-8 text-center text-xs text-navy-800/50">
+      {posterOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/85 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="The Great Piet-Key Elf Hunt poster"
+          onClick={() => setPosterOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setPosterOpen(false)}
+            className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-navy-950 shadow-sm"
+          >
+            Close
+          </button>
+          <img
+            src={ELF_HUNT_POSTER}
+            alt="The Great Piet-Key Elf Hunt poster. Find him, snap a selfie, hide him, and leave a clue."
+            className="max-h-[min(92dvh,1100px)] w-auto max-w-full rounded-lg object-contain shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      ) : null}
+
+      <p className="shrink-0 py-1 text-center text-[0.65rem] leading-tight text-navy-800/45">
         Big screen:{" "}
         <Link to="/display" className="underline underline-offset-2">
           /display

@@ -43,3 +43,31 @@ export async function uploadPhoto(
   const { data } = supabase.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
 }
+
+export function storagePathFromPublicUrl(photoUrl: string): string | null {
+  const marker = `/object/public/${getBucketName()}/`;
+  const index = photoUrl.indexOf(marker);
+  if (index === -1) return null;
+  const path = photoUrl.slice(index + marker.length).split("?")[0];
+  if (!path) return null;
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
+export async function deleteStoredPhotos(paths: string[]): Promise<void> {
+  if (paths.length === 0) return;
+
+  const supabase = getSupabase();
+  const bucket = getBucketName();
+
+  for (let i = 0; i < paths.length; i += 100) {
+    const batch = paths.slice(i, i + 100);
+    const { error } = await supabase.storage.from(bucket).remove(batch);
+    if (error) {
+      throw new Error(`Supabase delete failed: ${error.message}`);
+    }
+  }
+}

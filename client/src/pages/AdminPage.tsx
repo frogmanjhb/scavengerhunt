@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
+  deleteAllPartyPhotos,
   fetchPartyAdminOverview,
   reviewPartyPhoto,
   type PartyAdminOverview,
@@ -72,6 +73,35 @@ export function AdminPage() {
     }
   }
 
+  async function deleteAllPhotos() {
+    const code = getStoredAdminPasscode();
+    if (!code) return;
+    const total = overview
+      ? overview.counts.PENDING +
+        overview.counts.APPROVED +
+        overview.counts.DENIED
+      : 0;
+    if (total === 0) return;
+    if (
+      !window.confirm(
+        `Delete all ${total} photo${total === 1 ? "" : "s"}? They will be removed from the queue, the display, and storage. This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+
+    setBusyId("delete-all");
+    setError(null);
+    try {
+      await deleteAllPartyPhotos(code);
+      await refresh(code);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Delete failed");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function setStatus(id: string, status: PartyPhotoStatus) {
     const code = getStoredAdminPasscode();
     if (!code) return;
@@ -128,6 +158,11 @@ export function AdminPage() {
     overview?.photos.filter((p) =>
       filter === "ALL" ? true : p.status === filter,
     ) ?? [];
+  const totalPhotos = overview
+    ? overview.counts.PENDING +
+      overview.counts.APPROVED +
+      overview.counts.DENIED
+    : 0;
 
   return (
     <div className="page-shell bg-party-mesh mx-auto min-h-dvh max-w-3xl pb-8">
@@ -150,13 +185,24 @@ export function AdminPage() {
           </Link>
           <button
             type="button"
+            disabled={busyId === "delete-all" || totalPhotos === 0}
+            onClick={deleteAllPhotos}
+            className="inline-flex min-h-11 items-center rounded-xl bg-sp-red/10 px-3 text-sm font-semibold text-sp-red-dark disabled:opacity-50"
+          >
+            {busyId === "delete-all" ? "Deleting…" : "Delete all photos"}
+          </button>
+          <button
+            type="button"
             onClick={() => {
               clearStoredAdminPasscode();
+              setPasscode("");
+              setOverview(null);
+              setError(null);
               setUnlocked(false);
             }}
-            className="min-h-10 px-2 text-sm text-navy-800/70 underline-offset-2 hover:underline"
+            className="inline-flex min-h-11 items-center rounded-xl bg-white/80 px-3 text-sm font-semibold text-navy-900 ring-1 ring-navy-900/15"
           >
-            Lock
+            Log out
           </button>
         </div>
       </div>

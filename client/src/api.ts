@@ -150,6 +150,14 @@ export async function fetchPartyAdminOverview(passcode: string) {
   return parseJson<PartyAdminOverview>(res);
 }
 
+export async function deleteAllPartyPhotos(passcode: string) {
+  const res = await fetch("/api/party/admin/photos", {
+    method: "DELETE",
+    headers: { "X-Admin-Passcode": passcode },
+  });
+  return parseJson<{ ok: boolean; deleted: number }>(res);
+}
+
 export async function reviewPartyPhoto(
   passcode: string,
   id: string,
