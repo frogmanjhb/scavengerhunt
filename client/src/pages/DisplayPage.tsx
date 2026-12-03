@@ -4,6 +4,7 @@ import {
   fetchApprovedPartyStream,
   type PartyStreamPhoto,
 } from "../api";
+import { AppNav } from "../components/AppNav";
 import { SchoolLogo } from "../components/SchoolLogo";
 
 const FEATURE_MS = 7000;
@@ -169,9 +170,12 @@ export function DisplayPage() {
               </h1>
             </div>
           </div>
-          <p className="shrink-0 text-xs text-white/55 sm:text-sm">
-            {items.length} approved
-          </p>
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            <AppNav variant="dark" />
+            <p className="text-xs text-white/55 sm:text-sm">
+              {items.length} approved
+            </p>
+          </div>
         </div>
         {error ? (
           <p className="relative mt-2 text-sm text-red-200">{error}</p>

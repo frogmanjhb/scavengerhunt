@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { AppNav } from "../components/AppNav";
 import {
   deleteAllPartyPhotos,
   fetchPartyAdminOverview,
@@ -119,10 +119,13 @@ export function AdminPage() {
 
   if (!unlocked) {
     return (
-      <div className="page-shell bg-party-mesh mx-auto flex min-h-dvh max-w-md items-center">
+      <div className="page-shell bg-party-mesh mx-auto flex min-h-dvh max-w-md flex-col">
+        <div className="flex justify-center pt-4">
+          <AppNav />
+        </div>
         <form
           onSubmit={onUnlock}
-          className="w-full rounded-3xl bg-white/90 p-5 shadow-sm ring-2 ring-sp-red/10 sm:p-6"
+          className="my-auto w-full rounded-3xl bg-white/90 p-5 shadow-sm ring-2 ring-sp-red/10 sm:p-6"
         >
           <SchoolLogo variant="navy" size="sm" className="mx-auto" />
           <h1 className="mt-4 text-center font-[family-name:var(--font-display)] text-2xl text-navy-950">
@@ -177,12 +180,7 @@ export function AdminPage() {
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <Link
-            to="/display"
-            className="inline-flex min-h-11 items-center rounded-xl bg-navy-900 px-3 text-sm font-semibold text-white"
-          >
-            Open display
-          </Link>
+          <AppNav />
           <button
             type="button"
             disabled={busyId === "delete-all" || totalPhotos === 0}
