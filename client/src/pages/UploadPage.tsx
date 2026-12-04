@@ -19,9 +19,28 @@ const PARTY_CHARACTERS = [
   { src: "/characters/festive-springbok.webp", alt: "Springbok leaping with jingle bells" },
 ] as const;
 
-const ELF_HUNT_POSTER =
-  "/characters/" +
-  encodeURIComponent("Pieter-Key\u2019s Great Christmas Elf Hunt.webp");
+type HuntPoster = "elf" | "duck";
+
+const HUNT_POSTERS: Record<
+  HuntPoster,
+  { src: string; title: string; ariaLabel: string; alt: string }
+> = {
+  elf: {
+    src:
+      "/characters/" +
+      encodeURIComponent("Pieter-Key\u2019s Great Christmas Elf Hunt.webp"),
+    title: "The Great Pieter-Key Elf Hunt",
+    ariaLabel: "The Great Pieter-Key Elf Hunt poster",
+    alt: "The Great Pieter-Key Elf Hunt poster. Find him, snap a selfie, hide him, and leave a clue.",
+  },
+  duck: {
+    src:
+      "/characters/" + encodeURIComponent("Christmas Duck Hunt Poster.webp"),
+    title: "Christmas Duck Hunt",
+    ariaLabel: "Christmas Duck Hunt poster",
+    alt: "Christmas Duck Hunt poster. Find the tiny ducks hidden around the party and win a prize.",
+  },
+};
 
 export function UploadPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -32,13 +51,13 @@ export function UploadPage() {
   const [step, setStep] = useState<Step>("form");
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [posterOpen, setPosterOpen] = useState(false);
+  const [openPoster, setOpenPoster] = useState<HuntPoster | null>(null);
 
   useEffect(() => {
-    if (!posterOpen) return;
+    if (!openPoster) return;
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setPosterOpen(false);
+      if (event.key === "Escape") setOpenPoster(null);
     }
 
     const previousOverflow = document.body.style.overflow;
@@ -48,7 +67,7 @@ export function UploadPage() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [posterOpen]);
+  }, [openPoster]);
 
   function onPickPhoto() {
     fileInputRef.current?.click();
@@ -140,29 +159,37 @@ export function UploadPage() {
             ))}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setPosterOpen(true)}
-          className="mt-2 flex w-full items-center gap-2 rounded-xl bg-white/92 p-1.5 pr-3 text-left shadow-sm ring-1 ring-navy-900/10 active:bg-white"
-        >
-          <img
-            src={ELF_HUNT_POSTER}
-            alt=""
-            width={112}
-            height={160}
-            className="h-14 w-10 shrink-0 rounded-lg object-cover object-top ring-1 ring-navy-900/10"
-            loading="eager"
-            decoding="async"
-          />
-          <span className="min-w-0">
-            <span className="block font-[family-name:var(--font-display)] text-base leading-tight text-navy-950">
-              The Great Pieter-Key Elf Hunt
-            </span>
-            <span className="mt-0.5 block text-xs text-navy-800/70">
-              Tap to open the poster
-            </span>
-          </span>
-        </button>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {(Object.keys(HUNT_POSTERS) as HuntPoster[]).map((key) => {
+            const poster = HUNT_POSTERS[key];
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setOpenPoster(key)}
+                className="flex min-w-0 items-center gap-1.5 rounded-xl bg-white/92 p-1.5 pr-2 text-left shadow-sm ring-1 ring-navy-900/10 active:bg-white"
+              >
+                <img
+                  src={poster.src}
+                  alt=""
+                  width={112}
+                  height={160}
+                  className="h-14 w-10 shrink-0 rounded-lg object-cover object-top ring-1 ring-navy-900/10"
+                  loading="eager"
+                  decoding="async"
+                />
+                <span className="min-w-0">
+                  <span className="block font-[family-name:var(--font-display)] text-sm leading-tight text-navy-950">
+                    {poster.title}
+                  </span>
+                  <span className="mt-0.5 block text-[0.65rem] leading-snug text-navy-800/70">
+                    Tap to open
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </header>
 
       {step === "done" ? (
@@ -283,24 +310,24 @@ export function UploadPage() {
         </form>
       )}
 
-      {posterOpen ? (
+      {openPoster ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/85 p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="The Great Pieter-Key Elf Hunt poster"
-          onClick={() => setPosterOpen(false)}
+          aria-label={HUNT_POSTERS[openPoster].ariaLabel}
+          onClick={() => setOpenPoster(null)}
         >
           <button
             type="button"
-            onClick={() => setPosterOpen(false)}
+            onClick={() => setOpenPoster(null)}
             className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-navy-950 shadow-sm"
           >
             Close
           </button>
           <img
-            src={ELF_HUNT_POSTER}
-            alt="The Great Pieter-Key Elf Hunt poster. Find him, snap a selfie, hide him, and leave a clue."
+            src={HUNT_POSTERS[openPoster].src}
+            alt={HUNT_POSTERS[openPoster].alt}
             className="max-h-[min(92dvh,1100px)] w-auto max-w-full rounded-lg object-contain shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           />
