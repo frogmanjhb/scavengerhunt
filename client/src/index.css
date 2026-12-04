@@ -159,7 +159,7 @@ body {
 
 .party-feature-progress {
   transform-origin: left center;
-  animation: progress-bar 7s linear both;
+  animation: progress-bar 5s linear both;
 }
 
 .bg-party-mesh {

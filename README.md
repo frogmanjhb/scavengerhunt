@@ -1,6 +1,6 @@
 # Staff Christmas party photo wall
 
-Mobile-friendly staff uploads (photo + name + caption), organiser approval, and a big-screen slideshow with a side preview rail. Each approved photo shows for **7 seconds**.
+Mobile-friendly staff uploads (photo + name + caption), organiser approval, and a big-screen slideshow with a side preview rail. Each approved photo shows for **5 seconds**.
 
 The original scavenger hunt is **shelved** (not removed): UI at `/hunt/*`, APIs unchanged. See `client/src/shelved/hunt/README.md`.
 
@@ -66,5 +66,5 @@ npm run dev
 
 1. Staff open the shared link (`/`), add name + optional caption, upload a photo.
 2. Uploads land in **Pending** until an organiser approves or denies in `/admin`.
-3. Only **Approved** photos appear on `/display` (7s spotlight + side “up next” panel).
+3. Only **Approved** photos appear on `/display` (5s spotlight + side “up next” panel).
 4. Denied photos never hit the stream; organisers can move items back to the queue if needed.

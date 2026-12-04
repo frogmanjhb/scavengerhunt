@@ -7,7 +7,7 @@ import {
 import { AppNav } from "../components/AppNav";
 import { SchoolLogo } from "../components/SchoolLogo";
 
-const FEATURE_MS = 7000;
+const FEATURE_MS = 5000;
 
 export function DisplayPage() {
   const [items, setItems] = useState<PartyStreamPhoto[]>([]);
