@@ -98,7 +98,7 @@ export function UploadPage() {
 
     const name = staffName.trim();
     if (!name) {
-      setError("Please add your name.");
+      setError("Your name is compulsory.");
       return;
     }
 
@@ -221,7 +221,8 @@ export function UploadPage() {
         >
           <FormCard className="shrink-0 !p-3">
             <label className="block text-xs font-semibold text-navy-900">
-              Your name
+              Your name{" "}
+              <span className="font-normal text-navy-800/55">(compulsory)</span>
             </label>
             <input
               type="text"
@@ -306,7 +307,7 @@ export function UploadPage() {
           <div className="shrink-0 pt-0.5">
             <button
               type="submit"
-              disabled={!selectedFile || !staffName.trim() || busy}
+              disabled={!selectedFile || busy}
               className="flex min-h-12 w-full items-center justify-center rounded-xl bg-sp-red px-4 text-lg font-bold tracking-tight text-white shadow-[0_6px_20px_rgba(230,30,38,0.45)] ring-2 ring-sp-red-dark/40 enabled:active:bg-sp-red-dark disabled:bg-navy-900/15 disabled:text-navy-950 disabled:shadow-none disabled:ring-1 disabled:ring-navy-900/20"
             >
               {step === "uploading" ? "Uploading…" : "Send to the photo wall"}
