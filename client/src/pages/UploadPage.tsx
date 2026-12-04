@@ -43,7 +43,7 @@ const HUNT_POSTERS: Record<
 };
 
 /** Set to true to show elf / duck hunt poster buttons on the upload page. */
-const SHOW_HUNT_POSTERS = false;
+const SHOW_HUNT_POSTERS = true;
 
 export function UploadPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
