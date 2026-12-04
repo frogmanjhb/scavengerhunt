@@ -20,7 +20,8 @@ const PARTY_CHARACTERS = [
 ] as const;
 
 const ELF_HUNT_POSTER =
-  "/characters/" + encodeURIComponent("Piet-Key\u2019s Great Elf Hunt.webp");
+  "/characters/" +
+  encodeURIComponent("Pieter-Key\u2019s Great Christmas Elf Hunt.webp");
 
 export function UploadPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -155,7 +156,7 @@ export function UploadPage() {
           />
           <span className="min-w-0">
             <span className="block font-[family-name:var(--font-display)] text-base leading-tight text-navy-950">
-              The Great Piet-Key Elf Hunt
+              The Great Pieter-Key Elf Hunt
             </span>
             <span className="mt-0.5 block text-xs text-navy-800/70">
               Tap to open the poster
@@ -287,7 +288,7 @@ export function UploadPage() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/85 p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="The Great Piet-Key Elf Hunt poster"
+          aria-label="The Great Pieter-Key Elf Hunt poster"
           onClick={() => setPosterOpen(false)}
         >
           <button
@@ -299,7 +300,7 @@ export function UploadPage() {
           </button>
           <img
             src={ELF_HUNT_POSTER}
-            alt="The Great Piet-Key Elf Hunt poster. Find him, snap a selfie, hide him, and leave a clue."
+            alt="The Great Pieter-Key Elf Hunt poster. Find him, snap a selfie, hide him, and leave a clue."
             className="max-h-[min(92dvh,1100px)] w-auto max-w-full rounded-lg object-contain shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           />
