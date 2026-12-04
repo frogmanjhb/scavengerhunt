@@ -42,6 +42,9 @@ const HUNT_POSTERS: Record<
   },
 };
 
+/** Set to true to show elf / duck hunt poster buttons on the upload page. */
+const SHOW_HUNT_POSTERS = false;
+
 export function UploadPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [staffName, setStaffName] = useState("");
@@ -159,37 +162,39 @@ export function UploadPage() {
             ))}
           </div>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {(Object.keys(HUNT_POSTERS) as HuntPoster[]).map((key) => {
-            const poster = HUNT_POSTERS[key];
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setOpenPoster(key)}
-                className="flex min-w-0 items-center gap-1.5 rounded-xl bg-white/92 p-1.5 pr-2 text-left shadow-sm ring-1 ring-navy-900/10 active:bg-white"
-              >
-                <img
-                  src={poster.src}
-                  alt=""
-                  width={112}
-                  height={160}
-                  className="h-14 w-10 shrink-0 rounded-lg object-cover object-top ring-1 ring-navy-900/10"
-                  loading="eager"
-                  decoding="async"
-                />
-                <span className="min-w-0">
-                  <span className="block font-[family-name:var(--font-display)] text-sm leading-tight text-navy-950">
-                    {poster.title}
+        {SHOW_HUNT_POSTERS ? (
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {(Object.keys(HUNT_POSTERS) as HuntPoster[]).map((key) => {
+              const poster = HUNT_POSTERS[key];
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setOpenPoster(key)}
+                  className="flex min-w-0 items-center gap-1.5 rounded-xl bg-white/92 p-1.5 pr-2 text-left shadow-sm ring-1 ring-navy-900/10 active:bg-white"
+                >
+                  <img
+                    src={poster.src}
+                    alt=""
+                    width={112}
+                    height={160}
+                    className="h-14 w-10 shrink-0 rounded-lg object-cover object-top ring-1 ring-navy-900/10"
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <span className="min-w-0">
+                    <span className="block font-[family-name:var(--font-display)] text-sm leading-tight text-navy-950">
+                      {poster.title}
+                    </span>
+                    <span className="mt-0.5 block text-[0.65rem] leading-snug text-navy-800/70">
+                      Tap to open
+                    </span>
                   </span>
-                  <span className="mt-0.5 block text-[0.65rem] leading-snug text-navy-800/70">
-                    Tap to open
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
       </header>
 
       {step === "done" ? (
@@ -310,7 +315,7 @@ export function UploadPage() {
         </form>
       )}
 
-      {openPoster ? (
+      {SHOW_HUNT_POSTERS && openPoster ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/85 p-4"
           role="dialog"

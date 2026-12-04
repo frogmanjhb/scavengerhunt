@@ -15,6 +15,7 @@ export function DisplayPage() {
   const [order, setOrder] = useState<string[]>([]);
   const [cursor, setCursor] = useState(0);
   const [tick, setTick] = useState(0);
+  const [paused, setPaused] = useState(false);
   const afterRef = useRef<string>("");
   const knownIds = useRef<Set<string>>(new Set());
   const pollCount = useRef(0);
@@ -108,13 +109,13 @@ export function DisplayPage() {
   }, [items]);
 
   useEffect(() => {
-    if (order.length === 0) return;
+    if (order.length === 0 || paused) return;
     const interval = setInterval(() => {
       setCursor((c) => (c + 1) % order.length);
       setTick((t) => t + 1);
     }, FEATURE_MS);
     return () => clearInterval(interval);
-  }, [order.length]);
+  }, [order.length, paused]);
 
   const byId = useMemo(() => {
     const map = new Map<string, PartyStreamPhoto>();
@@ -152,6 +153,13 @@ export function DisplayPage() {
     if (index < 0) return;
     setCursor(index);
     setTick((t) => t + 1);
+  }
+
+  function togglePause() {
+    setPaused((wasPaused) => {
+      if (wasPaused) setTick((t) => t + 1);
+      return !wasPaused;
+    });
   }
 
   return (
@@ -204,6 +212,17 @@ export function DisplayPage() {
                 className="relative flex min-h-0 flex-1 flex-col"
               >
                 <div className="relative min-h-0 flex-1 bg-black">
+                  <button
+                    type="button"
+                    onClick={togglePause}
+                    className="absolute right-3 top-3 z-10 rounded-lg bg-navy-950/75 px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-white ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-navy-950/90 sm:right-4 sm:top-4"
+                    aria-pressed={paused}
+                    aria-label={
+                      paused ? "Resume slideshow" : "Pause slideshow"
+                    }
+                  >
+                    {paused ? "Play" : "Pause"}
+                  </button>
                   <img
                     src={featured.photoUrl}
                     alt={featured.staffName}
@@ -224,6 +243,9 @@ export function DisplayPage() {
                   <div
                     key={tick}
                     className="party-feature-progress h-full bg-sp-gold"
+                    style={
+                      paused ? { animationPlayState: "paused" } : undefined
+                    }
                   />
                 </div>
               </div>
